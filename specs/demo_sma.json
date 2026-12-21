@@ -1,0 +1,14 @@
+{
+  "client": "Portfolio",
+  "title": "Moving-average trend filter on major ETFs",
+  "strategy": "sma_cross",
+  "rules": "Long when the fast simple moving average is above the slow one, flat otherwise. Parameters tuned on 2005 to 2017, tested on 2018 onward.",
+  "tickers": ["SPY", "QQQ", "IWM"],
+  "start": "2005-01-01",
+  "split": "2018-01-01",
+  "fee_bps": 5,
+  "grid": {"fast": [10, 20, 50], "slow": [100, 150, 200]},
+  "walk_forward": true,
+  "wf_train_years": 5,
+  "wf_test_years": 1
+}
