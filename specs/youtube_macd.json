@@ -1,0 +1,12 @@
+{
+  "client": "Portfolio",
+  "title": "Verified: the viral MACD + 200 EMA strategy",
+  "strategy": "macd_trend",
+  "rules": "Buy when MACD crosses above its signal line below the zero line while price is above the 200 EMA. Exit when MACD crosses back below its signal line or price closes below the 200 EMA. A widely shared YouTube day-trading setup, tested here on daily bars.",
+  "tickers": ["SPY", "QQQ", "AAPL"],
+  "start": "2005-01-01",
+  "split": "2018-01-01",
+  "fee_bps": 5,
+  "grid": {"fast": [8, 12], "slow": [21, 26], "signal": [9], "trend": [100, 200]},
+  "walk_forward": true
+}
