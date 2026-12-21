@@ -42,6 +42,22 @@ Reports land in `reports/<client>_<strategy>/`: `report.html`, `report.md`, `res
 
 Add a new one by writing a function in `strategies.py` that returns 1 (long), 0 (flat) or -1 (short), then registering it in `STRATEGIES`.
 
+## Example: moving-average trend filter (real data)
+
+Tuned on 2005 to 2017, tested on 2018 to Dec 2026, 5 bps costs per trade.
+
+| Ticker | Strategy CAGR | Buy & hold CAGR | Strategy Sharpe | Buy & hold Sharpe | Strategy max drawdown | Buy & hold max drawdown |
+| --- | --- | --- | --- | --- | --- | --- |
+| SPY | 9.04% | 13.49% | 0.72 | 0.76 | -20.34% | -33.72% |
+| QQQ | 11.14% | 18.39% | 0.64 | 0.82 | -28.56% | -35.12% |
+| IWM | 2.46% | 7.68% | 0.23 | 0.43 | -35.29% | -41.13% |
+
+**Verdict:** the filter did not beat buy-and-hold out of sample. It gave up return in exchange for smaller drawdowns, so it works as risk control, not as an edge. This is the kind of honest answer every report gives.
+
+![SPY](docs/equity_SPY.png)
+![QQQ](docs/equity_QQQ.png)
+![IWM](docs/equity_IWM.png)
+
 ## Want your strategy tested?
 
 I code and backtest trading strategies in Python and Pine Script. [Open an issue](https://github.com/dheeraj1803/backtest-engine/issues/new) describing your rules and I'll get back to you.
