@@ -42,9 +42,26 @@ def momentum(close, lookback=126, threshold=0.0):
     return (close.pct_change(lookback) > threshold).astype(int)
 
 
+def macd_trend(close, fast=12, slow=26, signal=9, trend=200):
+    """Popular YouTube setup: buy a MACD bullish cross below the zero line while price is above
+    the trend EMA; exit on a bearish MACD cross or a close below the trend EMA."""
+    macd = close.ewm(span=fast, adjust=False).mean() - close.ewm(span=slow, adjust=False).mean()
+    sig_line = macd.ewm(span=signal, adjust=False).mean()
+    trend_ema = close.ewm(span=trend, adjust=False).mean()
+    cross_up = (macd > sig_line) & (macd.shift(1) <= sig_line.shift(1))
+    cross_dn = (macd < sig_line) & (macd.shift(1) >= sig_line.shift(1))
+    entry = cross_up & (macd < 0) & (close > trend_ema)
+    exit_ = cross_dn | (close < trend_ema)
+    sig = pd.Series(float("nan"), index=close.index)
+    sig[exit_] = 0
+    sig[entry] = 1
+    return sig.ffill().fillna(0).astype(int)
+
+
 STRATEGIES = {
     "sma_cross": sma_cross,
     "rsi_reversion": rsi_reversion,
     "breakout": breakout,
     "momentum": momentum,
+    "macd_trend": macd_trend,
 }
