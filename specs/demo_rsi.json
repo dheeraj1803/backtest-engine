@@ -1,0 +1,11 @@
+{
+  "client": "Portfolio",
+  "title": "RSI mean reversion on SPY",
+  "strategy": "rsi_reversion",
+  "rules": "Buy when 14-day RSI closes below the buy level, sell when it closes above the exit level.",
+  "tickers": ["SPY"],
+  "start": "2005-01-01",
+  "split": "2018-01-01",
+  "fee_bps": 5,
+  "grid": {"period": [2, 5, 14], "buy_below": [10, 20, 30], "sell_above": [50, 60, 70]}
+}
