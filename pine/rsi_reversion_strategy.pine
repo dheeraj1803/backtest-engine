@@ -1,0 +1,48 @@
+//@version=6
+// RSI Mean Reversion (long only) with trend filter and alerts
+// By Dheeraj. Historical simulation only, not investment advice.
+strategy("RSI Mean Reversion + Trend Filter", overlay = true,
+     initial_capital = 10000, default_qty_type = strategy.percent_of_equity, default_qty_value = 95,
+     commission_type = strategy.commission.percent, commission_value = 0.05, slippage = 1)
+
+// ---------- Inputs ----------
+rsiLen      = input.int(2,   "RSI length", minval = 1)
+buyBelow    = input.float(10, "Buy when RSI below", minval = 1, maxval = 50)
+sellAbove   = input.float(60, "Sell when RSI above", minval = 50, maxval = 99)
+useTrend    = input.bool(true, "Only buy above trend MA")
+trendLen    = input.int(200, "Trend MA length", minval = 10)
+useStop     = input.bool(true, "Use stop loss")
+stopPct     = input.float(8.0, "Stop loss %", minval = 0.5, step = 0.5)
+maxBars     = input.int(10,  "Max bars in trade (0 = off)", minval = 0)
+
+// ---------- Logic ----------
+r       = ta.rsi(close, rsiLen)
+trendMA = ta.sma(close, trendLen)
+trendOK = not useTrend or close > trendMA
+
+longEntry = r < buyBelow and trendOK and strategy.position_size == 0
+longExit  = r > sellAbove
+
+var int entryBar = na
+if longEntry
+    strategy.entry("Long", strategy.long)
+    entryBar := bar_index
+
+if strategy.position_size > 0
+    if useStop
+        strategy.exit("Stop", "Long", stop = strategy.position_avg_price * (1 - stopPct / 100))
+    timedOut = maxBars > 0 and not na(entryBar) and bar_index - entryBar >= maxBars
+    if longExit or timedOut
+        strategy.close("Long", comment = longExit ? "RSI exit" : "Time exit")
+
+// ---------- Visuals ----------
+plot(useTrend ? trendMA : na, "Trend MA", color = color.new(color.gray, 20), linewidth = 2)
+plotshape(longEntry, "Buy signal", shape.triangleup, location.belowbar, color.new(color.green, 0), size = size.small)
+plotshape(strategy.position_size > 0 and longExit, "Exit signal", shape.triangledown, location.abovebar, color.new(color.red, 0), size = size.small)
+
+// ---------- Alerts ----------
+// Create an alert on this strategy and choose "alert() function calls only"
+if longEntry
+    alert(syminfo.ticker + ": RSI buy signal at " + str.tostring(close), alert.freq_once_per_bar_close)
+if strategy.position_size > 0 and longExit
+    alert(syminfo.ticker + ": RSI exit signal at " + str.tostring(close), alert.freq_once_per_bar_close)
